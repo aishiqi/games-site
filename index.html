@@ -31,7 +31,7 @@
       .go, .agent { transition: transform .2s cubic-bezier(.2, 1.4, .4, 1); }
 
       .draw { background: #f5f9fe; color: #22315f; }
-      .draw .in { display: grid; grid-template: auto auto auto / 1.15fr 1fr; gap: 2cqh 5cqw; align-content: center; align-items: center; padding: max(14px, env(safe-area-inset-top)) 5cqw 30px; }
+      .draw .in { display: grid; grid-template: auto auto auto / 1.15fr 1fr; gap: 2cqh 5cqw; align-content: center; align-items: center; padding: calc(62px + env(safe-area-inset-top)) 5cqw 30px; }
       h2 { font-weight: 400; line-height: 1; }
       .draw h2 { position: relative; z-index: 0; grid-column: 1 / -1; justify-self: center; display: flex; font: 400 min(15.5cqw, 17cqh)/1 KuaiLe, 'PingFang SC', sans-serif; rotate: -3deg; margin-block: 2cqh; }
       .draw h2 span { display: grid; place-items: center; width: 1.3em; height: 1.3em; border: 3px solid #d9381e; background:
@@ -58,11 +58,13 @@
       .pill { position: absolute; left: 50%; bottom: calc(58px + env(safe-area-inset-bottom)); translate: -50% 0; background: #f6b62c; color: #191822; border-radius: 99px; padding: 10px 24px 12px; font: 400 27px/1.1 Londrina, HuangYou, 'PingFang SC', sans-serif; white-space: nowrap; }
       .cn p { position: absolute; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); translate: -50% 0; width: max-content; max-width: 94cqw; background: #191822; padding: 5px 12px; font-size: 14px; text-align: center; }
 
-      /* The way to the apps, over the corner of the first poster. */
-      .apps { position: absolute; z-index: 1; left: max(8px, env(safe-area-inset-left)); top: max(4px, env(safe-area-inset-top)); display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 8px; color: #22315f; font-size: 15px; text-decoration: none; }
-      .apps img { display: block; width: 24px; height: 24px; }
+      /* The way to the apps, over the corner of the first poster. Same place and size as the name on oftensoft.com. */
+      .apps { position: absolute; z-index: 1; left: max(4vw, 16px, env(safe-area-inset-left)); top: max(clamp(18px, 2.4vw, 30px), env(safe-area-inset-top)); display: flex; align-items: center; gap: 16px; min-height: 44px; color: #22315f; font: 700 clamp(30px, 4vw, 42px)/1 ui-rounded, 'SF Pro Rounded', system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif; letter-spacing: -.02em; text-decoration: none; }
+      .apps img { display: block; width: clamp(52px, 6vw, 72px); }
+      @media (max-width: 480px) { .apps { gap: 8px; font-size: 23px; } .apps img { width: 40px; } }
+      @media (max-width: 350px) { .apps { gap: 6px; font-size: 20px; } .apps img { width: 30px; } }
       .apps:hover { text-decoration: underline; text-underline-offset: 4px; }
-      .apps:focus-visible { outline: 3px solid #22315f; outline-offset: -3px; border-radius: 12px; }
+      .apps:focus-visible { outline: 3px solid #22315f; outline-offset: 4px; border-radius: 12px; }
 
       @media (hover: hover) {
         .draw:hover .go { transform: translateX(8px); }
@@ -77,7 +79,7 @@
         .game, .cn { height: max(100dvh, 360px); }
         .draw { flex: 1 1 47%; }
         .cn { flex: 1 1 53%; margin: 0 0 0 -7vw; clip-path: polygon(7vw 0, 100% 0, 100% 100%, 0 100%); }
-        .draw .in { padding: 20px calc(7vw + 8px) 20px max(24px, env(safe-area-inset-left)); grid-template: auto auto auto auto / 1fr; justify-items: center; gap: 3cqh; }
+        .draw .in { padding: clamp(80px, 9vw, 112px) calc(7vw + 8px) 20px max(24px, env(safe-area-inset-left)); grid-template: auto auto auto auto / 1fr; justify-items: center; gap: 3cqh; }
         .draw h2 { font-size: min(14.5cqw, 15cqh); }
         .art { grid-row: auto; width: min(82%, 58cqh); margin-block: 1cqh; }
         .pencil { --h: clamp(44px, 10cqh, 76px); font-size: clamp(22px, 4.7cqh, 36px); }
@@ -91,7 +93,8 @@
       }
       /* A phone on its side: the art gives way to the link. */
       @media (min-width: 700px) and (min-aspect-ratio: 1/1) and (max-height: 520px) {
-        .draw .in { padding-block: 44px 12px; gap: 2cqh; } .draw h2 { margin-block: 1cqh; } .art { width: min(82%, 44cqh); }
+        .draw .in { padding-block: 60px 10px; gap: 1.5cqh; } .draw h2 { margin-block: 1cqh; } .art { width: min(82%, 38cqh); }
+        .apps { top: max(8px, env(safe-area-inset-top)); gap: 8px; font-size: 23px; } .apps img { width: 40px; }
       }
       @media (prefers-reduced-motion: reduce) { .go, .agent { transition: none; } }
     </style>
