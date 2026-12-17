@@ -58,6 +58,12 @@
       .pill { position: absolute; left: 50%; bottom: calc(58px + env(safe-area-inset-bottom)); translate: -50% 0; background: #f6b62c; color: #191822; border-radius: 99px; padding: 10px 24px 12px; font: 400 27px/1.1 Londrina, HuangYou, 'PingFang SC', sans-serif; white-space: nowrap; }
       .cn p { position: absolute; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); translate: -50% 0; width: max-content; max-width: 94cqw; background: #191822; padding: 5px 12px; font-size: 14px; text-align: center; }
 
+      /* The way to the apps, over the corner of the first poster. */
+      .apps { position: absolute; z-index: 1; left: max(8px, env(safe-area-inset-left)); top: max(4px, env(safe-area-inset-top)); display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 8px; color: #22315f; font-size: 15px; text-decoration: none; }
+      .apps img { display: block; width: 24px; height: 24px; }
+      .apps:hover { text-decoration: underline; text-underline-offset: 4px; }
+      .apps:focus-visible { outline: 3px solid #22315f; outline-offset: -3px; border-radius: 12px; }
+
       @media (hover: hover) {
         .draw:hover .go { transform: translateX(8px); }
         .cn:hover .go { transform: scale(1.07); }
@@ -82,6 +88,10 @@
         .scene { left: 52%; width: min(96cqw, 118cqh); }
         .pill { left: 52%; bottom: calc(5cqh + 52px); font-size: clamp(24px, 5.5cqh, 44px); padding: .35em 1.1em .42em; }
         .cn p { left: 52%; bottom: 4cqh; font-size: clamp(14px, 2.2cqh, 17px); max-width: 84cqw; }
+      }
+      /* A phone on its side: the art gives way to the link. */
+      @media (min-width: 700px) and (min-aspect-ratio: 1/1) and (max-height: 520px) {
+        .draw .in { padding-block: 44px 12px; gap: 2cqh; } .draw h2 { margin-block: 1cqh; } .art { width: min(82%, 44cqh); }
       }
       @media (prefers-reduced-motion: reduce) { .go, .agent { transition: none; } }
     </style>
@@ -132,6 +142,7 @@
         </div>
       </a>
     </main>
+    <nav><a class="apps" href="https://oftensoft.com/"><img src="oftensoft.svg" alt="" /><span lang="zh-CN">应用</span><span lang="en">Apps</span></a></nav>
     <script>if (document.documentElement.lang === 'en') document.title = 'Games with friends'</script>
   </body>
 </html>
