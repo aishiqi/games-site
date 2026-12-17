@@ -2,10 +2,138 @@
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
-    <title>你画我猜</title>
-    <!-- The game lives in /draw/. Room links from before the move keep their ?room= part. -->
-    <script>location.replace('draw/' + location.search + location.hash)</script>
-    <meta http-equiv="refresh" content="1; url=draw/" />
+    <script>
+      // Draw & Guess was at this address once: its old room links still work.
+      if (/[?&]room=/.test(location.search)) location.replace('draw/' + location.search + location.hash)
+      if (!/^zh/i.test(navigator.language)) document.documentElement.lang = 'en'
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f5f9fe" />
+    <meta name="description" content="和朋友在线玩：你画我猜、行动代号。开个房间，把链接发给朋友，不用注册。" />
+    <title>一起玩游戏</title>
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="preload" href="draw/title.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="londrina.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      @font-face { font-family: KuaiLe; src: url(draw/title.woff2) format('woff2'); font-display: swap; }
+      @font-face { font-family: Londrina; src: url(londrina.woff2) format('woff2'); font-display: swap; }
+      @font-face { font-family: HuangYou; src: url(huangyou.woff2) format('woff2'); font-display: swap; }
+      * { box-sizing: border-box; margin: 0; }
+      html { color-scheme: light; background: #f5f9fe; -webkit-text-size-adjust: 100%; }
+      body { font: 600 16px/1.4 system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif; overflow-x: clip; }
+      :root:lang(en) [lang='zh-CN'], :root:lang(zh) [lang='en'] { display: none; }
+      h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+      /* Two posters, one per game. Each is a single link and sizes its art by its own box. */
+      .game { position: relative; display: block; overflow: hidden; container-type: size; height: max(50dvh, 370px); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+      .in { position: absolute; inset: 0; }
+      .game:focus-visible { outline: none; }
+      .game:focus-visible .go { outline: 4px solid #22315f; outline-offset: 5px; border-radius: 14px; }
+      .cn:focus-visible .go { outline-color: #fff; border-radius: 99px; }
+      .go, .agent { transition: transform .2s cubic-bezier(.2, 1.4, .4, 1); }
+
+      .draw { background: #f5f9fe; color: #22315f; }
+      .draw .in { display: grid; grid-template: auto auto auto / 1.15fr 1fr; gap: 2cqh 5cqw; align-content: center; align-items: center; padding: max(14px, env(safe-area-inset-top)) 5cqw 30px; }
+      h2 { font-weight: 400; line-height: 1; }
+      .draw h2 { position: relative; z-index: 0; grid-column: 1 / -1; justify-self: center; display: flex; font: 400 min(15.5cqw, 17cqh)/1 KuaiLe, 'PingFang SC', sans-serif; rotate: -3deg; margin-block: 2cqh; }
+      .draw h2 span { display: grid; place-items: center; width: 1.3em; height: 1.3em; border: 3px solid #d9381e; background:
+        repeating-linear-gradient(0deg, #f0a497 0 4px, transparent 4px 8px) center / 1px 100% no-repeat,
+        repeating-linear-gradient(90deg, #f0a497 0 4px, transparent 4px 8px) center / 100% 1px no-repeat, #fff; }
+      .draw h2 span + span { border-left: 0; }
+      .crayon { position: absolute; z-index: -1; left: -9%; top: -16%; width: 118%; height: 132%; overflow: visible; }
+      .art { position: relative; z-index: 0; grid-row: 2 / 4; justify-self: center; width: min(100%, 62cqh); }
+      .paper { display: block; width: 100%; background: #fff; rotate: 2deg; padding: 4%; border: 2px solid #c9d6e8; border-radius: 6px; }
+      .pencil { position: relative; z-index: 1; --h: 56px; height: var(--h); align-self: end; justify-self: center; display: inline-flex; color: #fff; font: 25px/1 KuaiLe, 'PingFang SC', sans-serif; }
+      .pencil::before { content: ''; width: 20px; border-radius: 10px 0 0 10px; background: linear-gradient(90deg, #ff8fb1 0 13px, #c9cfdd 13px); }
+      .pencil b { font-weight: 400; display: grid; place-items: center; padding: 0 10px 0 14px; white-space: nowrap; background: linear-gradient(#ef5a40 0 22%, #d9381e 22% 78%, #b92c15 78%); }
+      .pencil::after { content: ''; width: 38px; clip-path: polygon(0 0, 100% 50%, 0 100%); background: linear-gradient(90deg, #ffe3b3 0 68%, #22315f 68%); }
+      .draw p { align-self: start; text-align: center; font-size: 15px; text-wrap: balance; }
+
+      .cn { color: #fff; background: #cf3427; margin-top: -22px; height: max(50dvh + 22px, 392px); clip-path: polygon(0 22px, 100% 0, 100% 100%, 0 100%); }
+      .cn .in::before { content: ''; position: absolute; inset: 0; background: #1f5aa6; clip-path: polygon(54% 0, 100% 0, 100% 100%, 46% 100%); }
+      .cn h2 { position: absolute; inset: calc(22px + 2cqh) 0 auto; text-align: center; font: 900 min(21.5cqw, 27cqh)/.95 Londrina, Impact, sans-serif; }
+      .scene { position: absolute; left: 50%; bottom: 0; translate: -50% 0; width: min(100cqw, 115cqh); height: auto; display: block; overflow: visible; }
+      .scene text { font: 900 27px Londrina, Impact, sans-serif; fill: #191822; }
+      .cards { transform-origin: 500px 160px; }
+      @container (max-aspect-ratio: 11/10) { .cards { transform: translateY(-110px) scale(1.25); } }
+      .scene .s { font-size: 17px; }
+      .pill { position: absolute; left: 50%; bottom: calc(58px + env(safe-area-inset-bottom)); translate: -50% 0; background: #f6b62c; color: #191822; border-radius: 99px; padding: 10px 24px 12px; font: 400 27px/1.1 Londrina, HuangYou, 'PingFang SC', sans-serif; white-space: nowrap; }
+      .cn p { position: absolute; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); translate: -50% 0; width: max-content; max-width: 94cqw; background: #191822; padding: 5px 12px; font-size: 14px; text-align: center; }
+
+      @media (hover: hover) {
+        .draw:hover .go { transform: translateX(8px); }
+        .cn:hover .go { transform: scale(1.07); }
+        .cn:hover .a1 { transform: translateX(14px); } .cn:hover .a2 { transform: translateX(-14px); }
+      }
+      .draw:active .go { transform: translateX(12px); } .cn:active .go { transform: scale(.96); }
+
+      /* Side by side, cut along the same slant as the red and blue. */
+      @media (min-width: 700px) and (min-aspect-ratio: 1/1) {
+        main { display: flex; }
+        .game, .cn { height: max(100dvh, 360px); }
+        .draw { flex: 1 1 47%; }
+        .cn { flex: 1 1 53%; margin: 0 0 0 -7vw; clip-path: polygon(7vw 0, 100% 0, 100% 100%, 0 100%); }
+        .draw .in { padding: 20px calc(7vw + 8px) 20px max(24px, env(safe-area-inset-left)); grid-template: auto auto auto auto / 1fr; justify-items: center; gap: 3cqh; }
+        .draw h2 { font-size: min(14.5cqw, 15cqh); }
+        .art { grid-row: auto; width: min(82%, 58cqh); margin-block: 1cqh; }
+        .pencil { --h: clamp(44px, 10cqh, 76px); font-size: clamp(22px, 4.7cqh, 36px); }
+        .pencil b { padding: 0 22px 0 26px; min-width: 150px; } .pencil::after { width: calc(var(--h) * .7); }
+        .draw p { font-size: 17px; }
+        .cn h2 { inset: 5cqh 0 auto 10cqw; font-size: min(18.5cqw, 30cqh); }
+        .cn .in::before { clip-path: polygon(58% 0, 100% 0, 100% 100%, 47% 100%); }
+        .scene { left: 52%; width: min(96cqw, 118cqh); }
+        .pill { left: 52%; bottom: calc(5cqh + 52px); font-size: clamp(24px, 5.5cqh, 44px); padding: .35em 1.1em .42em; }
+        .cn p { left: 52%; bottom: 4cqh; font-size: clamp(14px, 2.2cqh, 17px); max-width: 84cqw; }
+      }
+      @media (prefers-reduced-motion: reduce) { .go, .agent { transition: none; } }
+    </style>
   </head>
-  <body><a href="draw/">你画我猜</a></body>
+  <body>
+    <main>
+      <h1><span lang="zh-CN">一起玩游戏</span><span lang="en">Games to play with friends</span></h1>
+      <a class="game draw" href="draw/">
+        <div class="in">
+          <h2 aria-label="你画我猜">
+            <svg class="crayon" viewBox="0 0 400 220" preserveAspectRatio="none" aria-hidden="true"><path d="M14 60 70 16 24 128 138 14 30 188 214 16 74 204 290 18 138 206 354 26 206 206 388 60 272 206 390 122 338 204 386 178" fill="none" stroke="#ffe27a" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <span>你</span><span style="color:#d9381e">画</span><span style="color:#1a8043">我</span><span style="color:#2a6fd0">猜</span>
+          </h2>
+          <div class="art" aria-hidden="true">
+            <svg class="crayon" viewBox="0 0 400 220" preserveAspectRatio="none"><path d="M14 60 70 16 24 128 138 14 30 188 214 16 74 204 290 18 138 206 354 26 206 206 388 60 272 206 390 122 338 204 386 178" fill="none" stroke="#c4e0ff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <svg class="paper" viewBox="0 50 400 230"><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="9">
+              <path stroke="#1d2b64" d="M150 118c22-34 82-46 128-34 46 12 66 50 64 92-1 22-4 44-4 66h-34c0-16 0-26-2-36-28 8-58 8-84 0-2 12-2 22-2 36h-34c0-20-2-34-6-50M176 190c-34 10-70-2-82-30-12-30 4-62 36-70 16-4 30-2 42 6M96 158c-8 22-12 44-30 48-16 4-26-8-22-22M342 140c16 4 20 18 16 34M122 128v3" />
+              <path stroke="#e0567f" d="M166 104c26-10 46 10 44 40-2 26-20 42-38 34-16-8-18-50-6-74" />
+              <path stroke="#2aa84a" d="M30 262c30-8 50 6 80-2s50 6 84-2 60 8 92 0 50 4 84-2" />
+            </g></svg>
+          </div>
+          <span class="go pencil"><b><span lang="zh-CN">开始玩</span><span lang="en">Play</span></b></span>
+          <p><span lang="zh-CN">一个人画，大家抢着猜。2 到 8 人</span><span lang="en">Draw &amp; Guess, in Chinese. One draws, the rest race to guess. 2 to 8 players</span></p>
+        </div>
+      </a>
+      <a class="game cn" href="codenames/">
+        <div class="in">
+          <h2>CODENAMES</h2>
+          <svg class="scene" viewBox="0 0 1000 560" aria-hidden="true">
+            <defs>
+              <g id="body" fill="#191822"><path d="m4 124 60-10 10-74 46 16 52-26 22 84 58 6 2 22-248 8z" /><path d="m70 146 146-4 4 30 30 42-25 12 8 18-13 9 8 14-16 14-2 30-30 18-38-8 4 34 58 92 20 160H0l8-170 40-56-8-96 34-18z" /><path fill="#f6b62c" d="m164 168 42-6-6 18-30 2z" /></g>
+              <path id="shirt" d="m66 101 124-9 3 15-128 10zM52 300l-16 100 84 84 12-120zm94 62-12 120 44-92z" />
+              <rect id="card" x="-62" y="-40" width="124" height="80" rx="13" />
+            </defs>
+            <g class="agent a1"><g transform="translate(40 4)"><use href="#body" /><use href="#shirt" fill="#8f1f18" /></g></g>
+            <g class="agent a2"><g transform="translate(960 4) scale(-1 1)"><use href="#body" /><use href="#shirt" fill="#123a72" /></g></g>
+            <g class="cards" text-anchor="middle">
+              <g transform="translate(424 66) rotate(-7)"><use href="#card" fill="#fff" /><text y="9">MOON</text></g>
+              <g transform="translate(572 44) rotate(5)"><use href="#card" fill="#ea594b" /><path transform="translate(-21 -32) scale(1.75)" d="m12 2 10 18-21 1z" /><text class="s" y="32">SPY</text></g>
+              <g transform="translate(440 168) rotate(4)"><use href="#card" fill="#4c8fdd" /><path transform="translate(-21 -32) scale(1.75)" d="m12 2 9 6 1 9-8 5-9-2-3-8 3-7z" /><text class="s" y="32">IVORY</text></g>
+              <g transform="translate(584 152) rotate(-4)"><use href="#card" fill="#fff" /><text y="9">KEY</text></g>
+              <g transform="translate(420 272) rotate(-4)"><use href="#card" fill="#fff" /><text y="9">SHARK</text></g>
+              <g transform="translate(566 260) rotate(6)"><use href="#card" fill="#191822" stroke="#fff" stroke-width="4" /><path transform="translate(-21 -32) scale(1.75)" fill="#fff" d="m5 2 7 6 7-6 3 4-6 6 6 7-4 3-6-6-7 6-3-4 6-6-6-7z" /><text class="s" y="32" style="fill:#fff">VAULT</text></g>
+            </g>
+          </svg>
+          <span class="go pill"><span lang="zh-CN">开始玩</span><span lang="en">Play</span></span>
+          <p><span lang="zh-CN">行动代号：两队看提示抢着找词。4 人以上</span><span lang="en">Two teams, one grid of words. 4+ players</span></p>
+        </div>
+      </a>
+    </main>
+    <script>if (document.documentElement.lang === 'en') document.title = 'Games with friends'</script>
+  </body>
 </html>
